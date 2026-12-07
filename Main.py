@@ -1,9 +1,7 @@
-from tkinter.constants import INSERT
-
 import tkinter as tk
 import pyodbc
-from pandas.core.interchange import column
-from prompt_toolkit.layout import menus
+
+
 # criar banco de dados
 
 dados_conexao = (
@@ -14,6 +12,7 @@ conexao = pyodbc.connect(dados_conexao)
 cursor = conexao.cursor()
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS Estoque (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     Produto TEXT,
     Valor REAL,
     Quantidade INTEGER
@@ -22,10 +21,8 @@ CREATE TABLE IF NOT EXISTS Estoque (
 
 conexao.commit()
 
-
 janela = tk.Tk()
-janela.title('Estoque azilu ')
-janela.configure(bg="lightblue")
+janela.title("Estoque Azilu")
 #janela.rowconfigure(0,weight=1)
 # fg muda a cor da letra bg muda o fundo, width Altura, height = lagura
 #coloumnspan ocupa mais de um coluna
@@ -64,27 +61,79 @@ def adicionar_produto ():
     conexao.commit()
 
     #deletar caixa de texto
-    #caixa_texto.delete("1.0", END)
+    caixa_texto.delete("1.0", tk.END)
     #escreve na caixa de texto
-    caixa_texto.insert("1.0",f"{nome_produto.get()} adicionado com sucesso ")
+    caixa_texto.insert("1.0",f"{nome_produto.get()} adicionado com sucesso! ")
+
 
 
 botao_adicionar= tk.Button(text="Adiconar produto",command=adicionar_produto ,width=20).grid(row=4, column=0)
 
 def deletar_produto():
-    print(f'{nome_produto},foi deletado com sucesso ')
+    if len(nome_produto.get()) < 2 :
+        caixa_texto.delete("1.0", tk.END)
+        # escreve na caixa de texto
+        caixa_texto.insert("1.0", f"{nome_produto.get()} Ops, você digitou o produto errado! ")
+        return
+    # deletar produto:
 
+    cursor.execute(f'''
+    DELETE FROM Estoque
+    WHERE Produto = ?
+''')
+    cursor.commit()
+
+    caixa_texto.delete("1.0", END)
+    # escreve na caixa de texto
+    caixa_texto.insert("1.0", f"{nome_produto.get()} deletado com sucesso! ")
 botao_deletar= tk.Button(text="Deletar produto", command=deletar_produto, width=20).grid(row=5, column=0)
 
 
 def registrar_uso ():
-    print('Produto registrado')
+    if len(nome_produto.get()) < 2 :
+        caixa_texto.delete("1.0", tk.END)
+        # escreve na caixa de texto
+        caixa_texto.insert("1.0", f"{nome_produto.get()} Produto Invalido! ")
+
+    #consumir produto
+    cursor.execute(f'''
+    UPDATE Estoque
+    SET Quantidade = Quantidade -{quantidade.get()}
+    WHERE Produto="{nome_produto.get()}"
+''')
+    caixa_texto.delete("1.0", tk.END)
+    # escreve na caixa de texto
+    caixa_texto.insert("1.0", f"{nome_produto.get()} foi consumido com sucesso,em {quantidade.get()}unidades. ")
+
+    cursor.commit()
 botao_registar_uso= tk.Button(text="Registrar uso ", command=registrar_uso,width=20).grid(row=6, column=0)
 
 
 def procurar_produto():
+    produto = nome_produto.get()
+    if len(produto) < 2:
+        caixa_texto.delete("1.0", tk.END)
+     # escreve na caixa de texto
+        caixa_texto.insert("1.0", f"{nome_produto.get()} Produto Invalido! ")
+    #Procuar produto
 
-    print('Produto pesquisado')
+    cursor.execute("SELECT * FROM Estoque WHERE Produto = ?", produto)
+    valores = cursor.fetchall()
+    texto = ""
+    for produto,valor,quantidade in valores :
+        texto = texto + f"""
+            Produto:{produto}
+            Valor:{valor}
+            Quantidade :{quantidade}
+"""
+    if texto == "":
+        texto ="Produto não encontrado"
+
+
+    caixa_texto.delete("1.0",tk.END)
+     # escreve na caixa de texto
+    caixa_texto.insert("1.0",texto)
+
 
 botao_procurar_produto= tk.Button(text="Procurar Produto", command=procurar_produto,width=20).grid(row=7, column=0)
 
