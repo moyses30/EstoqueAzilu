@@ -21,31 +21,11 @@ CREATE TABLE IF NOT EXISTS Estoque (
 
 conexao.commit()
 
-janela = tk.Tk()
-janela.title("Estoque Azilu")
+
 #janela.rowconfigure(0,weight=1)
 # fg muda a cor da letra bg muda o fundo, width Altura, height = lagura
 #coloumnspan ocupa mais de um coluna
 # stick = NSEW aumenta a caixa para todos os ladow
-
-nome_produto_texto=  tk.Label(text = "Nome do Produto",fg ='black', bg ='orange',width=30,height=2).grid(row=0,column=0)
-nome_produto = tk.Entry()
-nome_produto.grid(row=0,column=1,padx=5)
-
-# fg muda a cor da letra bg muda o fundo, width Altura
-valor_produto=tk.Label(
-    text = "Valor do Produto" ,
-    fg ='black',
-    bg ='orange',
-    width=30,height=2).grid(row=1, column=0,columnspan=1) # fg muda a cor da letra bg muda o fundo, width Altura
-valor_produto = tk.Entry()
-valor_produto.grid(row=1,column=1)
-
-
-quantidade_texto=  tk.Label(text = "Quantidade",fg ='black', bg ='orange',width=30,height=2).grid(row=3,column=0)
-quantidade= tk.Entry()
-quantidade.grid(row=3,column=1)
-
 
 # print(caixa_texto.get('1.0',END))
 # print(nome_produto.get())
@@ -67,7 +47,7 @@ def adicionar_produto ():
 
 
 
-botao_adicionar= tk.Button(text="Adiconar produto",command=adicionar_produto ,width=20).grid(row=4, column=0)
+
 
 def deletar_produto():
     if len(nome_produto.get()) < 2 :
@@ -86,7 +66,7 @@ def deletar_produto():
     caixa_texto.delete("1.0", END)
     # escreve na caixa de texto
     caixa_texto.insert("1.0", f"{nome_produto.get()} deletado com sucesso! ")
-botao_deletar= tk.Button(text="Deletar produto", command=deletar_produto, width=20).grid(row=5, column=0)
+
 
 
 def registrar_uso ():
@@ -106,7 +86,7 @@ def registrar_uso ():
     caixa_texto.insert("1.0", f"{nome_produto.get()} foi consumido com sucesso,em {quantidade.get()}unidades. ")
 
     cursor.commit()
-botao_registar_uso= tk.Button(text="Registrar uso ", command=registrar_uso,width=20).grid(row=6, column=0)
+
 
 
 def procurar_produto():
@@ -133,13 +113,172 @@ def procurar_produto():
     caixa_texto.delete("1.0",tk.END)
      # escreve na caixa de texto
     caixa_texto.insert("1.0",texto)
+    print('Produto registrado com sucesso')
 
 
-botao_procurar_produto= tk.Button(text="Procurar Produto", command=procurar_produto,width=20).grid(row=7, column=0)
 
-caixa_texto = tk.Text(width=50 , height=5)
-caixa_texto.grid(row=8,column=0,sticky='nswe', padx=5)
+janela = tk.Tk()
+janela.title("Estoque Azilu")
+janela.geometry("750x550")
+janela.configure(bg="#f2f4f7")
+
+# ==========================
+# ESTILOS
+# ==========================
+
+COR_PRIMARIA = "#1F4E79"
+COR_FUNDO = "#f2f4f7"
+COR_FRAME = "#FFFFFF"
+
+fonte_label = ("Segoe UI", 11)
+fonte_entry = ("Segoe UI", 11)
+fonte_titulo = ("Segoe UI", 18, "bold")
+
+# ==========================
+# FRAME PRINCIPAL
+# ==========================
+
+frame = tk.Frame(
+    janela,
+    bg=COR_FRAME,
+    padx=25,
+    pady=25,
+    bd=1,
+    relief="solid"
+)
+
+frame.place(relx=0.5, rely=0.5, anchor="center")
+
+# ==========================
+# TÍTULO
+# ==========================
+
+titulo = tk.Label(
+    frame,
+    text="📦 Controle de Estoque Azilu",
+    font=fonte_titulo,
+    fg=COR_PRIMARIA,
+    bg=COR_FRAME
+)
+
+titulo.grid(row=0, column=0, columnspan=2, pady=(0, 20))
+
+# ==========================
+# CAMPOS
+# ==========================
+
+tk.Label(
+    frame,
+    text="Nome do Produto",
+    font=fonte_label,
+    bg=COR_FRAME
+).grid(row=1, column=0, sticky="w", pady=5)
+
+nome_produto = tk.Entry(
+    frame,
+    width=35,
+    font=fonte_entry
+)
+nome_produto.grid(row=1, column=1, pady=5)
+
+tk.Label(
+    frame,
+    text="Valor do Produto",
+    font=fonte_label,
+    bg=COR_FRAME
+).grid(row=2, column=0, sticky="w", pady=5)
+
+valor_produto = tk.Entry(
+    frame,
+    width=35,
+    font=fonte_entry
+)
+valor_produto.grid(row=2, column=1, pady=5)
+
+tk.Label(
+    frame,
+    text="Quantidade",
+    font=fonte_label,
+    bg=COR_FRAME
+).grid(row=3, column=0, sticky="w", pady=5)
+
+quantidade = tk.Entry(
+    frame,
+    width=35,
+    font=fonte_entry
+)
+quantidade.grid(row=3, column=1, pady=5)
+
+# ==========================
+# BOTÕES
+# ==========================
+
+frame_botoes = tk.Frame(frame, bg=COR_FRAME)
+frame_botoes.grid(row=4, column=0, columnspan=2, pady=20)
+
+btn_style = {
+    "width": 15,
+    "height": 2,
+    "bg": COR_PRIMARIA,
+    "fg": "white",
+    "font": ("Segoe UI", 10, "bold")
+}
+
+tk.Button(
+    frame_botoes,
+    text="Adicionar",
+    command=adicionar_produto,
+    **btn_style
+).grid(row=0, column=0, padx=5, pady=5)
+
+tk.Button(
+    frame_botoes,
+    text="Deletar",
+    command= deletar_produto,
+    **btn_style
+).grid(row=0, column=1, padx=5, pady=5)
+
+tk.Button(
+    frame_botoes,
+    text="Registrar Uso",
+    command=registrar_uso,
+    **btn_style
+).grid(row=1, column=0, padx=5, pady=5)
+
+tk.Button(
+    frame_botoes,
+    text="Procurar",
+    command= procurar_produto,
+    **btn_style
+).grid(row=1, column=1, padx=5, pady=5)
+
+# ==========================
+# ÁREA DE STATUS
+# ==========================
+
+tk.Label(
+    frame,
+    text="Mensagens do Sistema",
+    bg=COR_FRAME,
+    font=("Segoe UI", 10, "bold")
+).grid(row=5, column=0, columnspan=2)
+
+caixa_texto = tk.Text(
+    frame,
+    width=60,
+    height=8,
+    font=("Consolas", 10)
+)
+
+caixa_texto.grid(
+    row=6,
+    column=0,
+    columnspan=2,
+    pady=10
+)
+
 janela.mainloop()
+
 
 cursor.close()
 conexao.close()
