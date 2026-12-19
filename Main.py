@@ -1,6 +1,6 @@
 import tkinter as tk
 import pyodbc
-
+from tkinter import ttk
 
 # criar banco de dados
 
@@ -22,28 +22,32 @@ CREATE TABLE IF NOT EXISTS Estoque (
 conexao.commit()
 
 
-#janela.rowconfigure(0,weight=1)
-# fg muda a cor da letra bg muda o fundo, width Altura, height = lagura
-#coloumnspan ocupa mais de um coluna
-# stick = NSEW aumenta a caixa para todos os ladow
 
-# print(caixa_texto.get('1.0',END))
-# print(nome_produto.get())
-# print(valor_produto.get())
-# rint(quantidade.get())
-# rint('produto adicionado com sucesso')
+
 def adicionar_produto ():
+    produto = nome_produto.get().strip()
+    if len(produto) < 2 :
+
+        caixa_texto.delete("1.0", tk.END)
+
+        caixa_texto.insert(
+            "1.0",
+            "Digite um nome de produto válido!"
+        )
+        caixa_texto.delete("1.0", tk.END)
+
+        caixa_texto.insert("1.0", f"{produto} já está cadastrado ")
     cursor.execute("""
         INSERT INTO Estoque (Produto,Valor,Quantidade) 
         VALUES(?,?,?)""",
-        (nome_produto.get(),valor_produto.get(),quantidade.get())
+        (produto,valor_produto.get(),quantidade.get())# caso de error mudar produto para nome_produto.get
     )
     conexao.commit()
 
     #deletar caixa de texto
     caixa_texto.delete("1.0", tk.END)
     #escreve na caixa de texto
-    caixa_texto.insert("1.0",f"{nome_produto.get()} adicionado com sucesso! ")
+    caixa_texto.insert("1.0",f"{produto} adicionado com sucesso! ")
 
 
 
@@ -59,11 +63,11 @@ def deletar_produto():
 
     cursor.execute(f'''
     DELETE FROM Estoque
-    WHERE Produto = ?
+    WHERE Produto = "{nome_produto.get()}"
 ''')
     cursor.commit()
 
-    caixa_texto.delete("1.0", END)
+    caixa_texto.delete("1.0", tk.END)
     # escreve na caixa de texto
     caixa_texto.insert("1.0", f"{nome_produto.get()} deletado com sucesso! ")
 
@@ -90,30 +94,31 @@ def registrar_uso ():
 
 
 def procurar_produto():
-    produto = nome_produto.get()
+    produto = nome_produto.get().strip()
     if len(produto) < 2:
         caixa_texto.delete("1.0", tk.END)
      # escreve na caixa de texto
-        caixa_texto.insert("1.0", f"{nome_produto.get()} Produto Invalido! ")
+        caixa_texto.insert("1.0", f'{produto} Produto Invalido! ')
     #Procuar produto
 
-    cursor.execute("SELECT * FROM Estoque WHERE Produto = ?", produto)
+    cursor.execute(f"SELECT * FROM Estoque WHERE Produto ='{produto}'")
     valores = cursor.fetchall()
     texto = ""
-    for produto,valor,quantidade in valores :
+    for id_produto, produto,valor,quantidade in valores :
         texto = texto + f"""
+            id_produto:{id_produto}
             Produto:{produto}
             Valor:{valor}
             Quantidade :{quantidade}
 """
-    if texto == "":
-        texto ="Produto não encontrado"
+    #if texto == "":
+       # texto =f'Produto {produto}, não encontrado'
 
 
     caixa_texto.delete("1.0",tk.END)
      # escreve na caixa de texto
     caixa_texto.insert("1.0",texto)
-    print('Produto registrado com sucesso')
+
 
 
 
@@ -121,6 +126,7 @@ janela = tk.Tk()
 janela.title("Estoque Azilu")
 janela.geometry("750x550")
 janela.configure(bg="#f2f4f7")
+
 
 # ==========================
 # ESTILOS
